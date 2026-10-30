@@ -160,9 +160,26 @@ In this demo there is a clear break between the CI process and the CD process, t
 The process doesn’t use mutable tags such as ‘LATEST’ so a number of approaches can be used to check the deployed version in an environment.
 
 1. Check the deployed version in EKS, run the following command:
-`kubectl get deployments -n <env>-<domain> -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"`
+```bash
+kubectl get deployments \
+  -n <env>-<domain> \
+  -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"
+```
 
-2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to { 	"status": "operational", 	"frontend": { "runtime": "Node.js", "version": "1.2.0" }, 	"backend": { "status": "healthy", "version": "1.4.0" } }
+2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to 
+```json
+{
+  "status": "operational",
+  "frontend": {
+    "runtime": "Node.js",
+    "version": "1.2.0"
+  },
+  "backend": {
+    "status": "healthy",
+    "version": "1.4.0"
+  }
+}
+```
 
 3. Check the deploy pipeline runs for latest pipeline runs to a specific environment.
 
@@ -172,16 +189,12 @@ The process doesn’t use mutable tags such as ‘LATEST’ so a number of appro
 
 Secret has been configured as a JSON object to be loaded and then parsed in the Python script for the migration.
 
-`'{`
-
-`    "host": "cicd-backend-dev.cluster-xxxx.eu-west-1.rds.amazonaws.com",`
-
-`    "port": "5432",`
-
-`    "``dbname``": "``glu_app``",`
-
-`    "username": "backend_app",`
-
-`    "password": "YourStrongPassword123!"`
-
-`  }'`
+```json
+{
+  "host": "cicd-backend-dev.cluster-xxxx.eu-west-1.rds.amazonaws.com",
+  "port": "5432",
+  "dbname": "glu_app",
+  "username": "backend_app",
+  "password": "YourStrongPassword123!"
+}
+```
