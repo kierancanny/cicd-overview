@@ -94,13 +94,13 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 | **Stage** | **Stage** **Overview** | **PR** | **Main** |
 | --- | --- | --- | --- |
-| Check Out | Checkout code from source branch |  |  |
-| Initialize | Set properties for pipeline and possible deploy actions from the downloaded code, load the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run. |  |  |
-| Set Version | From Git tags in the git repo, establish the new version. In case of PR pipeline, the version will include the Git commit and ‘-SNAPSHOT’ |  |  |
+| Check Out | Checkout code from source branch | :green_square: | :green_square: |
+| Initialize | Set properties for pipeline and possible deploy actions from the downloaded code, load the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run. | :green_square: | :green_square: |
+| Set Version | From Git tags in the git repo, establish the new version. In case of PR pipeline, the version will include the Git commit and ‘-SNAPSHOT’ | :green_square: | :green_square: |
 | Code Build/Testing | This can compromise multiple stages, Code Quality, Linting, Security testing, etc depending on the technology stack |  |  |
-| Build, Scan, Push Container Image | This stage will clone the specific Dockerfile/Containerfile for the defined technology pattern/stack and then build the image.If this is a main branch build or the workload CI properties have set ‘deploySnapshots’ as true, then the image will be pushed to the ECR |  |  |
-| Tag Version | Set updated Version tag for GitHub repo matching artifact/container created. |  |  |
-| Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. |  |  |
+| Build, Scan, Push Container Image | This stage will clone the specific Dockerfile/Containerfile for the defined technology pattern/stack and then build the image.If this is a main branch build or the workload CI properties have set ‘deploySnapshots’ as true, then the image will be pushed to the ECR | :green_square: | :green_square: |
+| Tag Version | Set updated Version tag for GitHub repo matching artifact/container created. | :red_square: | :green_square: |
+| Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. |  | :green_square: |
 
 
 **CD Workflow**
@@ -116,13 +116,9 @@ In this demo there is a clear break between the CI process and the CD process, t
 **Parameters**
 
 - **SERVICE** – Domain and Service to be promoted
-
-- **VERSION –** Version of the Service to be promoted
-
+- **VERSION** – Version of the Service to be promoted
 - **ENV** – Environment to promote to
-
 - **CHANGE** – If Prod, track the approved Change ticket
-
 - **DEPLOY** – true/false (checkbox), to set whether to run deployment pipeline after promotion
 
 | **Stage** | **Stage** **Overview** |  |
@@ -135,13 +131,9 @@ In this demo there is a clear break between the CI process and the CD process, t
 **CD Deploy Pipeline Overview**
 
 **Parameters**
-
 - **SERVICE** – Domain and Service to be promoted
-
-- **VERSION –** Version of the Service to be promoted
-
+- **VERSION** – Version of the Service to be promoted
 - **ENV** – Environment to promote to
-
 - **CHANGE** – If Prod, track the approved Change ticket
 
 | **Stage** | **Stage** **Overview** |  |
@@ -153,12 +145,6 @@ In this demo there is a clear break between the CI process and the CD process, t
 | Istio Deploy | Configures the Istio Ingress Gateway to allow traffic to the services |  |
 | Database Migration | Conditional Stage, if the Service properties for migration enabled is ‘true’If the environment is Prod then it will create a snapshot of the RDS instance before running the migration SQL. |  |
 | Helm Deploy | Runs ‘Helm Lint’ and ‘Helm Upgrade’ to install deploy the service |  |
-
-
-|  | Runs by default |
-| --- | --- |
-|  | Conditional Stage process based on config |
-|  | Does not run |
 
 
 ## Tracking Deployments/Versions
