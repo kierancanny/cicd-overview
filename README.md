@@ -97,11 +97,14 @@ In this demo there is a clear break between the CI process and the CD process, t
 | Check Out | Checkout code from source branch | :green_square: | :green_square: |
 | Initialize | Set properties for pipeline and possible deploy actions from the downloaded code, load the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run. | :green_square: | :green_square: |
 | Set Version | From Git tags in the git repo, establish the new version. In case of PR pipeline, the version will include the Git commit and ‘-SNAPSHOT’ | :green_square: | :green_square: |
-| Code Build/Testing | This can compromise multiple stages, Code Quality, Linting, Security testing, etc depending on the technology stack |  |  |
+| Code Build/Testing | This can compromise multiple stages, Code Quality, Linting, Security testing, etc depending on the technology stack | :green_square: | :green_square: |
 | Build, Scan, Push Container Image | This stage will clone the specific Dockerfile/Containerfile for the defined technology pattern/stack and then build the image.If this is a main branch build or the workload CI properties have set ‘deploySnapshots’ as true, then the image will be pushed to the ECR | :green_square: | :green_square: |
 | Tag Version | Set updated Version tag for GitHub repo matching artifact/container created. | :red_square: | :green_square: |
-| Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. |  | :green_square: |
+| Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. | :orange_square: | :green_square: |
 
+:green_square: - Runs by default
+:orange_square: - Conditional Stage, runs based on config
+:red_square: - Does not run
 
 **CD Workflow**
 
@@ -123,10 +126,10 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 | **Stage** | **Stage** **Overview** |  |
 | --- | --- | --- |
-| Initialize | Checkout code from ‘main’ branch to set properties for CD promote process. Assumes Role and set Profile for the source and target AWS accounts on promotion of container.Loads the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run.Loads the CD config file(s) from (./devops-configs/cd-config/${ENV}/cd.yaml), to get properties for the target environment.Also loads the previous environment config for the Check ECR Image stage, based on the target environment properties. |  |
-| Check ECR Image | Checks source ECR repo to ensure the container version is present. If it is not present, then the pipeline will error |  |
-| Promote ECR Image | If checks pass then this stage will pull the container image, tag it and push it to the target ECR repo. |  |
-| Deploy | Will trigger associated deploy pipeline for Service, with specified Version and Environment.This stage is conditional on whether ‘DEPLOY’ parameter has been checked. |  |
+| Initialize | Checkout code from ‘main’ branch to set properties for CD promote process. Assumes Role and set Profile for the source and target AWS accounts on promotion of container.Loads the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run.Loads the CD config file(s) from (./devops-configs/cd-config/${ENV}/cd.yaml), to get properties for the target environment.Also loads the previous environment config for the Check ECR Image stage, based on the target environment properties. | :green_square: |
+| Check ECR Image | Checks source ECR repo to ensure the container version is present. If it is not present, then the pipeline will error | :green_square: |
+| Promote ECR Image | If checks pass then this stage will pull the container image, tag it and push it to the target ECR repo. | :green_square: |
+| Deploy | Will trigger associated deploy pipeline for Service, with specified Version and Environment.This stage is conditional on whether ‘DEPLOY’ parameter has been checked. | :orange_square: |
 
 **CD Deploy Pipeline Overview**
 
@@ -138,13 +141,13 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 | **Stage** | **Stage** **Overview** |  |
 | --- | --- | --- |
-| Initialize | Checkout code from ‘main’ branch to set properties for CD process. Assumes Role and set Profile for the target AWS environment.Loads the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run.Loads the CD config file(s) from (./devops-configs/cd-config/${ENV}/cd.yaml), to get properties for the target environment. |  |
-| Check ECR Image | Checks source ECR repo to ensure the container version is present. If it is not present, then the pipeline will error |  |
-| Clone External Helm Repos | Clone Helm config repo and Service properties for Helm deployment |  |
-| Set Kube Config | Update Kubeconfig for target environment EKS cluster. |  |
-| Istio Deploy | Configures the Istio Ingress Gateway to allow traffic to the services |  |
-| Database Migration | Conditional Stage, if the Service properties for migration enabled is ‘true’If the environment is Prod then it will create a snapshot of the RDS instance before running the migration SQL. |  |
-| Helm Deploy | Runs ‘Helm Lint’ and ‘Helm Upgrade’ to install deploy the service |  |
+| Initialize | Checkout code from ‘main’ branch to set properties for CD process. Assumes Role and set Profile for the target AWS environment.Loads the CI config file (./devops-configs/ci-config/ci.yaml) to be used through the pipeline run.Loads the CD config file(s) from (./devops-configs/cd-config/${ENV}/cd.yaml), to get properties for the target environment. | :green_square: |
+| Check ECR Image | Checks source ECR repo to ensure the container version is present. If it is not present, then the pipeline will error | :green_square: |
+| Clone External Helm Repos | Clone Helm config repo and Service properties for Helm deployment | :green_square: |
+| Set Kube Config | Update Kubeconfig for target environment EKS cluster. | :green_square: |
+| Istio Deploy | Configures the Istio Ingress Gateway to allow traffic to the services | :green_square: |
+| Database Migration | Conditional Stage, if the Service properties for migration enabled is ‘true’If the environment is Prod then it will create a snapshot of the RDS instance before running the migration SQL. | :orange_square: |
+| Helm Deploy | Runs ‘Helm Lint’ and ‘Helm Upgrade’ to install deploy the service | :green_square: |
 
 
 ## Tracking Deployments/Versions
