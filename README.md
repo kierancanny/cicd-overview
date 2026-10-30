@@ -1,6 +1,9 @@
 ## GitHub Repos
 - Front End service - https://github.com/kierancanny/cicd-frontend
 - Back End Service - https://github.com/kierancanny/cicd-backend
+- Helm Charts - https://github.com/kierancanny/helm-charts
+- Service Configs for deployment - https://github.com/kierancanny/service-configs
+- Docker/Containerfile standards - https://github.com/kierancanny/docker-standards
 
 ## Assumptions/Notes
 - The CI/CD process is split into 3 actions/pipelines
@@ -15,7 +18,7 @@
 - Pipelines are running on Jenkins using a Multibranch pipeline configuration for CI processes.
 - Making use of Artifactory as a source for build dependencies, making use of its functionality to flag/block vulnerable dependencies
 - Use/maintain Dockerfile/Containerfile for each tech stack e.g. Python, NodeJS, Maven, etc, keeps centralized control of the container images.
-- The base images for the container Image will be distroless – if deemed suitable – this approach will give a few key benefits
+- The base images for the container Image will be `distroless` – if deemed suitable – this approach will give a few key benefits
   - Smaller attack surface
   - Fewer CVEs
   - Smaller image footprint
