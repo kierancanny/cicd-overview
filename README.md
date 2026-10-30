@@ -1,5 +1,8 @@
-**Assumptions/Notes**
+## GitHub Repos
+- Front End service - https://github.com/kierancanny/cicd-frontend
+- Back End Service - https://github.com/kierancanny/cicd-backend
 
+## Assumptions/Notes
 - The CI/CD process is split into 3 actions/pipelines
   - CI Pipeline – multibranch pipeline building/validating code for PR and main branches
   - CD Promote – pipeline to promote versioned containers through environments
@@ -21,14 +24,14 @@
   - `aws-account-id` – the AWS account ID number for the environment
   - `region` – AWS region being used, default assumption is eu-west-1
   - `env` – the environment name/label e.g. dev, qa, stage, prod, etc. In the case of PR/snapshot builds ‘sandbox’ can be used
-  - domain – the domain/namespace grouping for the workload
-  - serviceName – the name of the service/workload
+  - `domain` – the domain/namespace grouping for the workload
+  - `serviceName` – the name of the service/workload
 - EKS structure will mimic the account/environment structure, ideally dev, qa, stage, prod, etc. If more than 1 environment shares the same AWS account then a single EKS cluster can still be used, we can/would prefix the namespace names with the environment e.g. dev-prototype, qa-prototype. In the case of snapshot/PR deployments, the target EKS cluster would be the dev cluster, to sandbox- namespaces.
 - Helm properties for the Service/Workload are maintained in a separate repo, so properties can be updated without the need to create a new deployment.
 - PostgreSQL database is hosted in RDS.
 - AWS resources e.g. IAM roles, policies, ECR repos, etc will be created/managed by Terraform
 
-**Repo Structure**
+## Repo Structure
 A standard repo structure should be in place to ensure the correct configurations files and code locations are in place to enable a Share Pipeline library to be used.
 
 At a high-level the following structure would be in place for each repo to handle CI and CD configuration for the CI and CD pipelines.
@@ -48,7 +51,7 @@ At a high-level the following structure would be in place for each repo to handl
      └── ci.yaml
 ```
 
-**Helm Configuration**
+## Helm Configuration
 
 The helm configuration for each service is maintained in a separate repo, under a services directory, with a sub directory for each domain and service. 
 
@@ -74,33 +77,29 @@ This Helm configuration repo also contains a mapping file used to map the domain
 └── mapping.yaml
 ```
 
-**Process/Flow**
+## Process/Flow
 
-I’ve made a clear break between the CI process and the CD process, the CD process then being made up of 2 pipelines, the first being artifact/image promotion and the second being deployment.
+In this demo there is a clear break between the CI process and the CD process, the CD process then being made up of 2 pipelines, the first being artifact/image promotion and the second being deployment.
 
 **CI Workflow**
 
 1. Pull Request Creation – code can only be merged to the main branch via a PR. Other requirements such as number of approvers, etc should be specified in a ruleset within the GitHub organization.
-
 2. PR Pipeline run – Pipeline triggered on creation of or updates to a Pull Request. 
-
-3. PR Merge – Upon successful completion of PR pipeline and required approvals/checks on GitHub PR
-
+3. PR Merge – Upon successful completion of PR pipeline and required approvals/checks on GitHub PR  
 4. Main Pipeline run – Pipeline triggered on merge to main branch or manual trigger through UI. The output of this step will be a deployable container image that be promoted through the tiers for deployment.
 
 **CD Workflow**
 
 1. Deployment to Sandbox or Development – this process is triggered at the end of a PR or Main CI pipeline; it runs as a separate process.
-
-2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. dev --> qa --> stage --> production, or whatever the equivalent environment structure is.
-
+2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. `dev --> qa --> stage --> production`, or whatever the equivalent environment structure is.
 3. Deployment to target upper environments – this process can be run separately or as a follow-on step from a promotion.
 
-**Tracking Deployments/Versions**
+## Tracking Deployments/Versions
 
 The process doesn’t use mutable tags such as ‘LATEST’ so a number of approaches can be used to check the deployed version in an environment.
 
-1. Check the deployed version in EKS, run the following command kubectl get deployments -n <env>-<domain> -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"
+1. Check the deployed version in EKS, run the following command:
+`kubectl get deployments -n <env>-<domain> -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"`
 
 2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to { 	"status": "operational", 	"frontend": { "runtime": "Node.js", "version": "1.2.0" }, 	"backend": { "status": "healthy", "version": "1.4.0" } }
 
