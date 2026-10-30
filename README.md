@@ -102,9 +102,7 @@ In this demo there is a clear break between the CI process and the CD process, t
 | Tag Version | Set updated Version tag for GitHub repo matching artifact/container created. | :red_square: | :green_square: |
 | Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. | :orange_square: | :green_square: |
 
-:green_square: - Runs by default
-:orange_square: - Conditional Stage, runs based on config
-:red_square: - Does not run
+:green_square: - Runs by default. :orange_square: - Conditional Stage, runs based on config. :red_square: - Does not run
 
 **CD Workflow**
 
@@ -131,6 +129,8 @@ In this demo there is a clear break between the CI process and the CD process, t
 | Promote ECR Image | If checks pass then this stage will pull the container image, tag it and push it to the target ECR repo. | :green_square: |
 | Deploy | Will trigger associated deploy pipeline for Service, with specified Version and Environment.This stage is conditional on whether ‘DEPLOY’ parameter has been checked. | :orange_square: |
 
+:green_square: - Runs by default. :orange_square: - Conditional Stage, runs based on config.
+
 **CD Deploy Pipeline Overview**
 
 **Parameters**
@@ -148,6 +148,8 @@ In this demo there is a clear break between the CI process and the CD process, t
 | Istio Deploy | Configures the Istio Ingress Gateway to allow traffic to the services | :green_square: |
 | Database Migration | Conditional Stage, if the Service properties for migration enabled is ‘true’If the environment is Prod then it will create a snapshot of the RDS instance before running the migration SQL. | :orange_square: |
 | Helm Deploy | Runs ‘Helm Lint’ and ‘Helm Upgrade’ to install deploy the service | :green_square: |
+
+:green_square: - Runs by default. :orange_square: - Conditional Stage, runs based on config.
 
 
 ## Tracking Deployments/Versions
