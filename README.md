@@ -90,27 +90,6 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 ![CI Workflow](/images/ci-pipeline.jpg)
 
-**CD Workflow**
-
-1. Deployment to Sandbox or Development – this process is triggered at the end of a PR or Main CI pipeline; it runs as a separate process.
-2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. `dev --> qa --> stage --> production`, or whatever the equivalent environment structure is.
-3. Deployment to target upper environments – this process can be run separately or as a follow-on step from a promotion.
-
-![CD Workflow](/images/cd-pipeline.jpg)
-
-## Tracking Deployments/Versions
-
-The process doesn’t use mutable tags such as ‘LATEST’ so a number of approaches can be used to check the deployed version in an environment.
-
-1. Check the deployed version in EKS, run the following command:
-`kubectl get deployments -n <env>-<domain> -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"`
-
-2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to { 	"status": "operational", 	"frontend": { "runtime": "Node.js", "version": "1.2.0" }, 	"backend": { "status": "healthy", "version": "1.4.0" } }
-
-3. Check the deploy pipeline runs for latest pipeline runs to a specific environment.
-
-4. In some projects I’ve also used Parameter Store as an external resource/config to maintain the latest Version value as a reference for any DR issues, to give a manifest/record of the last environment state.
-
 **CI Pipeline Overview**
 
 | **Stage** | **Stage** **Overview** | **PR** | **Main** |
@@ -122,6 +101,16 @@ The process doesn’t use mutable tags such as ‘LATEST’ so a number of appro
 | Build, Scan, Push Container Image | This stage will clone the specific Dockerfile/Containerfile for the defined technology pattern/stack and then build the image.If this is a main branch build or the workload CI properties have set ‘deploySnapshots’ as true, then the image will be pushed to the ECR |  |  |
 | Tag Version | Set updated Version tag for GitHub repo matching artifact/container created. |  |  |
 | Deploy | If the PR has set ‘deploySnapshots’ as true then this stage will run, deploying the PR image to a Sandbox namespace. |  |  |
+
+
+**CD Workflow**
+
+1. Deployment to Sandbox or Development – this process is triggered at the end of a PR or Main CI pipeline; it runs as a separate process.
+2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. `dev --> qa --> stage --> production`, or whatever the equivalent environment structure is.
+3. Deployment to target upper environments – this process can be run separately or as a follow-on step from a promotion.
+
+![CD Workflow](/images/cd-pipeline.jpg)
+
 **CD Promote Pipeline Overview**
 
 **Parameters**
@@ -142,6 +131,7 @@ The process doesn’t use mutable tags such as ‘LATEST’ so a number of appro
 | Check ECR Image | Checks source ECR repo to ensure the container version is present. If it is not present, then the pipeline will error |  |
 | Promote ECR Image | If checks pass then this stage will pull the container image, tag it and push it to the target ECR repo. |  |
 | Deploy | Will trigger associated deploy pipeline for Service, with specified Version and Environment.This stage is conditional on whether ‘DEPLOY’ parameter has been checked. |  |
+
 **CD Deploy Pipeline Overview**
 
 **Parameters**
@@ -169,7 +159,22 @@ The process doesn’t use mutable tags such as ‘LATEST’ so a number of appro
 | --- | --- |
 |  | Conditional Stage process based on config |
 |  | Does not run |
-**Example Secret**
+
+
+## Tracking Deployments/Versions
+
+The process doesn’t use mutable tags such as ‘LATEST’ so a number of approaches can be used to check the deployed version in an environment.
+
+1. Check the deployed version in EKS, run the following command:
+`kubectl get deployments -n <env>-<domain> -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"`
+
+2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to { 	"status": "operational", 	"frontend": { "runtime": "Node.js", "version": "1.2.0" }, 	"backend": { "status": "healthy", "version": "1.4.0" } }
+
+3. Check the deploy pipeline runs for latest pipeline runs to a specific environment.
+
+4. In some projects I’ve also used Parameter Store as an external resource/config to maintain the latest Version value as a reference for any DR issues, to give a manifest/record of the last environment state.
+
+## Example Secret
 
 Secret has been configured as a JSON object to be loaded and then parsed in the Python script for the migration.
 
