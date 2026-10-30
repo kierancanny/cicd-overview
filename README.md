@@ -88,11 +88,15 @@ In this demo there is a clear break between the CI process and the CD process, t
 3. PR Merge – Upon successful completion of PR pipeline and required approvals/checks on GitHub PR  
 4. Main Pipeline run – Pipeline triggered on merge to main branch or manual trigger through UI. The output of this step will be a deployable container image that be promoted through the tiers for deployment.
 
+![CI Workflow](/images/ci-pipeline.jpg)
+
 **CD Workflow**
 
 1. Deployment to Sandbox or Development – this process is triggered at the end of a PR or Main CI pipeline; it runs as a separate process.
 2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. `dev --> qa --> stage --> production`, or whatever the equivalent environment structure is.
 3. Deployment to target upper environments – this process can be run separately or as a follow-on step from a promotion.
+
+![CD Workflow](/images/cd-pipeline.jpg)
 
 ## Tracking Deployments/Versions
 
