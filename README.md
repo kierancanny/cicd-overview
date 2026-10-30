@@ -1,9 +1,23 @@
+## Table of Contents
+- [GitHub Repos](#github-repos)
+- [Assumptions/Notes](#assumptionsnotes)
+- [Repo Structure](#repo-structure)
+- [Helm Configuration](#helm-configuration)
+- [Process/Flow](#processflow)
+  - [CI Workflow](#ci-workflow)
+  - [CI Pipeline Overview](#ci-pipeline-overview)
+  - [CD Workflow](#cd-workflow)
+  - [CD Promote Pipeline Overview](#cd-promote-pipeline-overview)
+  - [CD Deploy Pipeline Overview](#cd-deploy-pipeline-overview)
+- [Tracking Deployments/Versions](#tracking-deploymentsversions)
+- [Example Secret](#example-secret)
+
 ## GitHub Repos
-- Front End service - https://github.com/kierancanny/cicd-frontend
-- Back End Service - https://github.com/kierancanny/cicd-backend
-- Helm Charts - https://github.com/kierancanny/helm-charts
-- Service Configs for deployment - https://github.com/kierancanny/service-configs
-- Docker/Containerfile standards - https://github.com/kierancanny/docker-standards
+- [Front End Service](https://github.com/kierancanny/cicd-frontend)
+- [Back End Service](https://github.com/kierancanny/cicd-backend)
+- [Helm Charts](https://github.com/kierancanny/helm-charts)
+- [Service Configs for Deployment](https://github.com/kierancanny/service-configs)
+- [Docker/Containerfile Standards](https://github.com/kierancanny/docker-standards)
 
 ## Assumptions/Notes
 - The CI/CD process is split into 3 actions/pipelines
@@ -84,7 +98,7 @@ This Helm configuration repo also contains a mapping file used to map the domain
 
 In this demo there is a clear break between the CI process and the CD process, the CD process then being made up of 2 pipelines, the first being artifact/image promotion and the second being deployment.
 
-**CI Workflow**
+### CI Workflow
 
 1. Pull Request Creation – code can only be merged to the main branch via a PR. Other requirements such as number of approvers, etc should be specified in a ruleset within the GitHub organization.
 2. PR Pipeline run – Pipeline triggered on creation of or updates to a Pull Request. 
@@ -93,7 +107,7 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 ![CI Workflow](/images/ci-pipeline.jpg)
 
-**CI Pipeline Overview**
+### CI Pipeline Overview
 
 | **Stage** | **Stage** **Overview** | **PR** | **Main** |
 | --- | --- | --- | --- |
@@ -107,7 +121,7 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 :green_square: - Runs by default. :orange_square: - Conditional Stage, runs based on config. :red_square: - Does not run
 
-**CD Workflow**
+### CD Workflow
 
 1. Deployment to Sandbox or Development – this process is triggered at the end of a PR or Main CI pipeline; it runs as a separate process.
 2. Promote to target upper environments – Promotion of artifacts/images should be ‘chained’, process will promote from a lower environment to the target environment as way to ensure no environments are missed e.g. `dev --> qa --> stage --> production`, or whatever the equivalent environment structure is.
@@ -115,7 +129,7 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 ![CD Workflow](/images/cd-pipeline.jpg)
 
-**CD Promote Pipeline Overview**
+### CD Promote Pipeline Overview
 
 **Parameters**
 
@@ -134,7 +148,7 @@ In this demo there is a clear break between the CI process and the CD process, t
 
 :green_square: - Runs by default. :orange_square: - Conditional Stage, runs based on config.
 
-**CD Deploy Pipeline Overview**
+### CD Deploy Pipeline Overview
 
 **Parameters**
 - **SERVICE** – Domain and Service to be promoted
