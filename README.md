@@ -13,6 +13,8 @@
 - [Example Secret](#example-secret)
 
 ## GitHub Repos
+These are links to the repos used in this workflow
+
 - [Front End Service](https://github.com/kierancanny/cicd-frontend)
 - [Back End Service](https://github.com/kierancanny/cicd-backend)
 - [Helm Charts](https://github.com/kierancanny/helm-charts)
@@ -179,7 +181,6 @@ kubectl get deployments \
   -n <env>-<domain> \
   -o custom-columns="SERVICE:.metadata.name,VERSION:.metadata.labels.app\.kubernetes\.io/version,IMAGE:.spec.template.spec.containers[*].image"
 ```
-
 2. Check the Health endpoint, for each service developers can check /health endpoint, should return something similar to 
 ```json
 {
@@ -194,9 +195,7 @@ kubectl get deployments \
   }
 }
 ```
-
 3. Check the deploy pipeline runs for latest pipeline runs to a specific environment.
-
 4. In some projects I’ve also used Parameter Store as an external resource/config to maintain the latest Version value as a reference for any DR issues, to give a manifest/record of the last environment state.
 
 ## Example Secret
