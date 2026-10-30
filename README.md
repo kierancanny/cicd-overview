@@ -33,6 +33,7 @@ A standard repo structure should be in place to ensure the correct configuration
 
 At a high-level the following structure would be in place for each repo to handle CI and CD configuration for the CI and CD pipelines.
 
+```
 | devops-configs/ 
 ├── cd-config/ 
 │   ├── dev/ 
@@ -45,6 +46,7 @@ At a high-level the following structure would be in place for each repo to handl
 │       └── cd.yaml
 └── ci-config/
      └── ci.yaml
+```
 
 **Helm Configuration**
 
@@ -56,6 +58,7 @@ Configuration can be maintained/updated without needing to create a new release 
 
 This Helm configuration repo also contains a mapping file used to map the domains and services on the EKS cluster to be managed by Istio.
 
+```
 | services/
 ├── ${domain}/
 │   ├── ${serviceName}/ 
@@ -69,6 +72,7 @@ This Helm configuration repo also contains a mapping file used to map the domain
 │   │   └── values.yaml
 | istio
 └── mapping.yaml
+```
 
 **Process/Flow**
 
