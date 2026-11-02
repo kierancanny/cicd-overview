@@ -11,6 +11,8 @@
   - [CD Deploy Pipeline Overview](#cd-deploy-pipeline-overview)
 - [Tracking Deployments/Versions](#tracking-deploymentsversions)
 - [Example Secret](#example-secret)
+- [Testing Process](#testing-processes)
+- [Use of AI/Coding Agents](#use-of-aicoding-agents)
 
 ## GitHub Repos
 These are links to the repos used in this workflow
@@ -212,9 +214,9 @@ Secret has been configured as a JSON object to be loaded and then parsed in the 
 }
 ```
 
-# Testing Processes
+## Testing Processes
 
-## Container Build
+### Container Build
 
 1. Clone [Back End Service](https://github.com/kierancanny/cicd-backend) repo
 2. Go to repo and create a folder called `container-config`
@@ -231,7 +233,7 @@ DOCKER_BUILDKIT=1 docker buildx build \
 
 Note: The Container file can be updated to run the build without reference to Artifactory for dependencies
 
-## Security Testing/Linting
+### Security Testing/Linting
 
 Overview on testing steps, apps being used - these are all Open Source.
 
@@ -244,7 +246,7 @@ Overview on testing steps, apps being used - these are all Open Source.
 5. Hadolint - Lints the standardized Containerfile (cloned from docker-standards) for Dockerfile best practices and security misconfigurations.
 6. Trivy - Scans the built container image OS packages and application layers for HIGH and CRITICAL CVEs with available fixes, blocking the ECR push if any are detected.
 
-## Security Testing/Linting Locally
+### Security Testing/Linting Locally
 
 The Testing Stages from the CI pipelines can be ran locally.
 
