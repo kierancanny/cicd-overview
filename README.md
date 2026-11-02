@@ -211,3 +211,57 @@ Secret has been configured as a JSON object to be loaded and then parsed in the 
   "password": "YourStrongPassword123!"
 }
 ```
+
+# Testing Processes
+
+## Container Build
+
+1. Clone [Back End Service](https://github.com/kierancanny/cicd-backend) repo
+2. Go to repo and create a folder called `container-config`
+3. Clone [Docker/Containerfile Standards](https://github.com/kierancanny/docker-standards) repo
+4. Copy `python3/Containerfile` into `container-config` directory
+5. Run following command from workspace of `cicd-backend` repo to build container image.
+```bash
+DOCKER_BUILDKIT=1 docker buildx build \
+    -t cicd-backend:{VERSION} \
+    -f container-config/python3/Containerfile \
+    --progress=plain .
+```
+6. You can specify the `{VERSION}` tag for testing.
+
+Note: The Container file can be updated to run the build without reference to Artifactory for dependencies
+
+## Security Testing/Linting
+
+Overview on testing steps, apps being used - these are all Open Source.
+
+1. Gitleaks - Scans the repository for any hardcoded secrets, API keys, or credentials.
+2. Flake8 - Checks Python code for syntax errors, undefined names, lint errors.
+3. Bandit - Python, analyzes for security vulnerabilities.
+4. Semgrep - Node, analyzes for security vulnerabilities and dangerous coding patterns.
+4. Pip-Audit - Python, audits Python packages in `requirements.txt` against known CVEs.
+5. NPM Audit - Node, audits `package-lock.json` against the GitHub Advisory Database for known security vulnerabilities.
+5. Hadolint - Lints the standardized Containerfile (cloned from docker-standards) for Dockerfile best practices and security misconfigurations.
+6. Trivy - Scans the built container image OS packages and application layers for HIGH and CRITICAL CVEs with available fixes, blocking the ECR push if any are detected.
+
+## Security Testing/Linting Locally
+
+The Testing Stages from the CI pipelines can be ran locally.
+
+1. Copy [./testing/run_security_scans_check.sh](./testing/run_security_scans_check.sh) to the workspace directory of the app repo.
+2. You can run the script with the following options
+  - `--install-only`- Only install the scanning tools; do not run scans
+  - `--scan-only`- Only run scans (assumes tools are already installed)
+  - `--with-images` - Also build local Docker image and scan it with Trivy
+  - `-h, --help` - Show this help message
+3. You can pass `python3` or `--tech python3` as options as well
+4. The script will output reports - security_scan_report_`{tech}`.html and security_scan_report_`{tech}`.cmd - for review.
+5. The `run_security_scans_check.sh` and report files are added to the `.gitignore` as they should not be updated to the repo.
+
+## Use of AI/Coding Agents
+
+Over my career I have worked with Amazon Q and CoPilot as a plugin/inline editor within VS Code.
+
+In this project, I have used Google Gemini (Antigravity plugin) to extend the `run_security_scans_check.sh` to go from running the suite of testing applications, to install the applications and create the output reports.
+
+As a follow on from this configuration and as an example of `Shifting Left` I used AI to speed up adding the `pre-commit` and `pre-push` configurations to run the checks
