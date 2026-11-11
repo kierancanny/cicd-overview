@@ -278,6 +278,7 @@ The Testing Stages from the CI pipelines can be ran locally.
 4. You can pass `{tech}` or `--tech {tech}` as options as well
 5. The script will output reports - security_scan_report_`{tech}`.html and security_scan_report_`{tech}`.cmd - for review.
 6. The `run_security_scans_check.sh` and report files are added to the `.gitignore` as they should not be updated to the repo.
+7. Use of `pre-commit` and `pre-push` checks in `cicd-backend` repo to run checks as part of committing code to the repo. Developers can skip these using `--no-verify` in either the `git commit` or `git push` commands.
 
 ## Use of AI/Coding Agents
 
@@ -285,4 +286,4 @@ Over my career (in the last 18 months to 2 years) I have worked with Amazon Q an
 
 In this project, I have used Google Gemini (Antigravity plugin) to extend the functionality of the `run_security_scans_check.sh` to go from running the suite of testing applications, to install the applications and create the output reports.
 
-As a follow on from this configuration and as an example of `Shifting Left` I also used AI to speed up adding the `pre-commit` and `pre-push` configurations to run the checks.
+As a follow on from this configuration and as an example of `Shifting Left` I also used AI to speed up adding the `pre-commit` and `pre-push` configurations to run the checks to the `cicd-backend` repo to illustrate how they can be used.
