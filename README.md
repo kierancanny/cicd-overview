@@ -281,7 +281,7 @@ The Testing Stages from the CI pipelines can be ran locally.
 
 ## Use of AI/Coding Agents
 
-Over my career I have worked with Amazon Q and CoPilot as a plugin/inline editor within VS Code.
+Over my career (in the last 18 months to 2 years) I have worked with Amazon Q and CoPilot as a plugin/inline editor within VS Code.
 
 In this project, I have used Google Gemini (Antigravity plugin) to extend the functionality of the `run_security_scans_check.sh` to go from running the suite of testing applications, to install the applications and create the output reports.
 
