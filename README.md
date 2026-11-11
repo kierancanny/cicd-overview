@@ -10,6 +10,7 @@
   - [CD Promote Pipeline Overview](#cd-promote-pipeline-overview)
   - [CD Deploy Pipeline Overview](#cd-deploy-pipeline-overview)
 - [Tracking Deployments/Versions](#tracking-deploymentsversions)
+- [Failure Handling, Rollback & Risks](#failure-handling-rollback--risks)
 - [Example Secret](#example-secret)
 - [Testing Process](#testing-processes)
 - [Use of AI/Coding Agents](#use-of-aicoding-agents)
@@ -198,6 +199,24 @@ kubectl get deployments \
 ```
 3. Check the deploy pipeline runs for latest pipeline runs to a specific environment.
 4. In some projects I’ve also used Parameter Store as an external resource/config to maintain the latest Version value as a reference for any DR issues, to give a manifest/record of the last environment state.
+
+## Failure Handling, Rollback & Risks
+
+### Failure Detection & Automated Rollback
+1. **Kubernetes Zero-Downtime Rolling Updates & Probes:**
+   - Deployments are configured with `RollingUpdate` (`maxSurge: 1`, `maxUnavailable: 0`) alongside HTTP `readinessProbe` and `livenessProbe` checks against `/health`. New pods do not receive traffic until they report healthy, and old pods are not terminated until replacement pods are ready.
+2. **Helm Atomic Rollback:**
+   - All `helm upgrade --install` stages in the CD Deploy pipeline execute with `--atomic --timeout 5m0s`. If a deployment or migration job fails to become healthy within the timeout window, Helm automatically rolls the release back to the last successful revision.
+3. **Manual / On-Demand Version Rollback:**
+   - Because container images are immutable and version-tagged in each environment's ECR repository, rolling back after a release is also possible by re-running the **CD Deploy** pipeline with the previous known-good `VERSION` parameter, or via `helm rollback <service> <revision> -n <env>-<domain>`.
+
+### Database Migration Failure & Recovery
+1. **Transactional SQL Execution:**
+   - In `migrate.py`, each SQL migration file executes within a database transaction alongside its `schema_migrations` tracking record. If any statement fails, `conn.rollback()` is triggered immediately, leaving the database schema in a consistent state and exiting with a non-zero code to halt the pipeline before the application deployment stage runs.
+2. **Pre-Deploy RDS Snapshots in Production:**
+   - Prior to running database migrations in `prod`, the CD Deploy pipeline triggers `aws rds create-db-snapshot` and waits for `db-snapshot-available`. This guarantees a point-in-time recovery point before any schema change is applied.
+3. **Expand-and-Contract Migration Pattern:**
+   - To ensure application rollbacks remain safe after a migration has run, schema changes should follow an expand-and-contract (backward-compatible) pattern—e.g. adding nullable columns or new tables first (`V2__add_loyalty_tier_column.sql`), and deferring destructive drops/renames to a subsequent release.
 
 ## Example Secret
 
